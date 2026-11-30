@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}图幅版本 · 测深图档案补齐{% endblock %}
+{% block content %}
+<h1>图幅与登记版本</h1>
+<p class="lede">一个图幅可有多个版本；每个版本登记它需要的瓦片及版次。同版瓦片可在多个图幅间共用。</p>
+
+{% for s in rows|groupby('code') %}
+<div class="panel" id="sheet-{{ s.list[0].id }}">
+  <h2 style="margin-top:0">{{ s.grouper }} · {{ s.list[0].name }}
+    {% if s.list[0].scale %}<span class="tag">{{ s.list[0].scale }}</span>{% endif %}
+  </h2>
+  <table>
+    <thead><tr><th>版本</th><th>标题</th><th>瓦片</th><th>状态</th><th>复核</th></tr></thead>
+    <tbody>
+    {% for r in s.list %}
+      <tr>
+        <td class="mono">{{ r.version }}
+          {% if r.current_manifest_id and r.current_manifest_id == r.manifest_id %}<span class="tag">当前</span>{% endif %}
+        </td>
+        <td>{{ r.title or '—' }}</td>
+        <td>{{ r.total_tiles }}</td>
+        <td>
+          {% if r.state == 'ready' %}<span class="badge ready">可拼回</span>
+          {% elif r.state == 'missing' %}<span class="badge missing">缺 {{ r.missing_tiles }} 片</span>
+          {% else %}<span class="badge warn">未复核</span>{% endif %}
+        </td>
+        <td class="actions">
+          <a href="{{ url_for('sheet_detail', manifest_id=r.manifest_id) }}">明细</a>
+          {% if r.state == 'ready' %}
+          <a href="{{ url_for('plan', manifest_id=r.manifest_id) }}">拆拼步骤</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="panel empty">尚无图幅清单。使用 <code>flask import-manifest &lt;file&gt;</code> 导入。</div>
+{% endfor %}
+{% endblock %}

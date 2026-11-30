@@ -1,0 +1,12 @@
+{
+  "sheet": {"code": "H-48-2", "name": "东部测区 2 号图幅", "scale": "1:50000"},
+  "version": "2024A",
+  "title": "2024 年度重测成果",
+  "activate": true,
+  "tiles": [
+    {"code": "H48-1-003", "edition": "2", "row": 1, "col": 1, "description": "与 1 号图幅共用"},
+    {"code": "H48-2-001", "edition": "1", "row": 1, "col": 2, "description": "东部浅滩"},
+    {"code": "H48-2-002", "edition": "1", "row": 2, "col": 1, "description": "东南深槽"},
+    {"code": "H48-2-003", "edition": "1", "row": 2, "col": 2, "description": "外海补测（尚无归档）"}
+  ]
+}

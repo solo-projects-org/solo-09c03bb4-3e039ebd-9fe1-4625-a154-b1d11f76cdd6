@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>总览</h1>
+<p class="lede">图幅按登记版本集齐指定版次的瓦片方可拼回；停用备份库时只复核该库可能供片的瓦片及其图幅。</p>
+
+<div class="cards">
+  <div class="card"><div class="num">{{ summary.sheets }}</div><div class="label">图幅</div></div>
+  <div class="card"><div class="num">{{ summary.ready }}</div><div class="label">可拼回的版本</div></div>
+  <div class="card"><div class="num">{{ summary.missing }}</div><div class="label">缺件的版本</div></div>
+  <div class="card"><div class="num">{{ summary.missing_pieces }}</div><div class="label">缺件瓦片</div></div>
+  <div class="card"><div class="num">{{ summary.enabled_libraries }}/{{ summary.libraries }}</div><div class="label">可用 / 全部备份库</div></div>
+</div>
+
+<div class="toolbar">
+  <h2 style="margin:0">备份库</h2>
+  <div class="actions">
+    <form class="inline" method="post" action="{{ url_for('recheck') }}">
+      <button class="secondary" type="submit">全量复核</button>
+    </form>
+    <a class="btn secondary" href="{{ url_for('recompute_log') }}">复核日志 (JSON)</a>
+  </div>
+</div>
+<div class="panel">
+<table>
+  <thead><tr><th>代码</th><th>名称</th><th>状态</th><th>副本</th><th>覆盖瓦片</th><th>位置</th><th>操作</th></tr></thead>
+  <tbody>
+  {% for l in libraries %}
+    <tr>
+      <td class="mono">{{ l.code }}</td>
+      <td>{{ l.name }}</td>
+      <td><span class="badge {{ l.status }}">{{ '可用' if l.status == 'enabled' else '停用' }}</span></td>
+      <td>{{ l.copies }}</td>
+      <td>{{ l.tiles }}</td>
+      <td class="small muted">{{ l.location or '—' }}</td>
+      <td>
+        {% if l.status == 'enabled' %}
+        <form class="inline" method="post" action="{{ url_for('library_status', library_id=l.id) }}">
+          <input type="hidden" name="status" value="disabled">
+          <button class="danger" type="submit">停用并复核</button>
+        </form>
+        {% else %}
+        <form class="inline" method="post" action="{{ url_for('library_status', library_id=l.id) }}">
+          <input type="hidden" name="status" value="enabled">
+          <button type="submit">恢复并复核</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">尚无备份库，请先导入备份库清单。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>图幅</h2>
+<div class="panel">
+<table>
+  <thead><tr><th>图幅</th><th>名称</th><th>比例尺</th><th>版本数</th><th>当前版本</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sheets %}
+    <tr>
+      <td class="mono">{{ s.code }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.scale or '—' }}</td>
+      <td>{{ s.versions }}</td>
+      <td>{{ s.current_version or '—' }}</td>
+      <td><a href="{{ url_for('sheets_list') }}#sheet-{{ s.id }}">查看版本</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">尚无图幅清单。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if last_recompute %}
+<p class="small muted">
+  最近一次复核：rev {{ last_recompute.id }} · 范围 {{ last_recompute.scope }}
+  · {{ last_recompute.tile_count }} 片瓦片 / {{ last_recompute.manifest_count }} 个版本
+  · {{ last_recompute.finished_at or last_recompute.started_at }}
+  {% if not last_recompute.ok %}<span class="badge missing">失败未生效</span>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

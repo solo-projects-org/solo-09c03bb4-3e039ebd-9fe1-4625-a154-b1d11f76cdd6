@@ -1,0 +1,10 @@
+{
+  "sheet": {"code": "H-49-1", "name": "北部测区 1 号图幅", "scale": "1:25000"},
+  "version": "2023A",
+  "title": "2023 年度测深成果",
+  "activate": true,
+  "tiles": [
+    {"code": "H49-1-001", "edition": "1", "row": 1, "col": 1, "description": "北部礁区"},
+    {"code": "H49-1-002", "edition": "1", "row": 1, "col": 2, "description": "北部航道"}
+  ]
+}

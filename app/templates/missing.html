@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}缺件 · 测深图档案补齐{% endblock %}
+{% block content %}
+<h1>缺件明细</h1>
+<p class="lede">缺件分两类：<b>无实存副本</b>（任何备份库都没有）与<b>仅存于停用库</b>（恢复对应库即可取件）。</p>
+
+{% if rows %}
+<div class="panel">
+<table>
+  <thead><tr><th>图幅</th><th>版本</th><th>瓦片</th><th>版次</th><th>原因</th><th>说明</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="mono">{{ r.sheet_code }}<div class="small muted">{{ r.sheet_name }}</div></td>
+      <td class="mono"><a href="{{ url_for('sheet_detail', manifest_id=r.manifest_id) }}">{{ r.version }}</a></td>
+      <td class="mono">{{ r.tile_code }}</td>
+      <td class="mono">{{ r.edition }}</td>
+      <td>
+        {% if r.reason == 'library_disabled' %}<span class="badge warn">仅存于停用库</span>
+        {% else %}<span class="badge missing">无实存副本</span>{% endif %}
+      </td>
+      <td class="small muted">{{ r.detail }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="panel empty">当前没有缺件。</div>
+{% endif %}
+{% endblock %}

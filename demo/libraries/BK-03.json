@@ -1,0 +1,20 @@
+{
+  "library": {
+    "code": "BK-03",
+    "name": "三号备份库",
+    "location": "/srv/backup/bk03",
+    "status": "enabled"
+  },
+  "copies": [
+    {
+      "copy": "BK03-C01",
+      "path": "/srv/backup/bk03/H49/2023A/C01.tar",
+      "medium": "HDD",
+      "checksum": "sha256:93ab…e57",
+      "tiles": [
+        {"code": "H49-1-001", "edition": "1"},
+        {"code": "H49-1-002", "edition": "1"}
+      ]
+    }
+  ]
+}

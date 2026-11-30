@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}测深图档案补齐{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a href="{{ url_for('index') }}">测深图档案补齐</a>
+    <span class="sub">数据湖 · 瓦片清单 / 备份库 / 拆拼</span>
+  </div>
+  <nav>
+    <a href="{{ url_for('index') }}">总览</a>
+    <a href="{{ url_for('sheets_list') }}">图幅</a>
+    <a href="{{ url_for('missing') }}">缺件</a>
+    <a href="{{ url_for('libraries_list') }}">备份库</a>
+    <a href="{{ url_for('import_page') }}">导入</a>
+  </nav>
+</header>
+<main>
+  {% set message = request.args.get('message') %}
+  {% set error = request.args.get('error') %}
+  {% if message %}<div class="flash ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>只读查询 + 受控状态变更；导入通过 CLI 在单事务内完成。</footer>
+</body>
+</html>

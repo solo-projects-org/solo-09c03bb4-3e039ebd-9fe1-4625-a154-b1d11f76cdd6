@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ manifest.sheet_code }} {{ manifest.version }} · 测深图档案补齐{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('sheets_list') }}">← 图幅</a></p>
+<h1>{{ manifest.sheet_code }} · 版本 {{ manifest.version }}
+  {% if manifest.current_manifest_id == manifest.id %}<span class="tag">当前版本</span>{% endif %}
+</h1>
+<p class="lede">{{ manifest.sheet_name }}{% if manifest.scale %} · {{ manifest.scale }}{% endif %}
+  {% if manifest.title %} · {{ manifest.title }}{% endif %}</p>
+
+<p>
+  {% if manifest.state == 'ready' %}
+    <span class="badge ready">可拼回</span>
+    <span class="small muted">集齐 {{ manifest.available_tiles }} 片指定版次瓦片</span>
+  {% elif manifest.state == 'missing' %}
+    <span class="badge missing">缺件</span>
+    <span class="small muted">{{ manifest.available_tiles }} 可用 / {{ manifest.missing_tiles }} 缺</span>
+  {% else %}
+    <span class="badge warn">未复核</span>
+  {% endif %}
+  {% if manifest.checked_at %}<span class="small muted">· 复核于 {{ manifest.checked_at }}</span>{% endif %}
+</p>
+
+<div class="actions" style="margin-bottom:14px">
+  {% if manifest.state == 'ready' %}
+    <a class="btn" href="{{ url_for('plan', manifest_id=manifest.id) }}">查看拆拼步骤</a>
+    <a class="btn secondary" href="{{ url_for('api_plan', manifest_id=manifest.id) }}">JSON</a>
+  {% endif %}
+</div>
+
+<h2>瓦片清单（按拼回顺序）</h2>
+<div class="panel">
+<table>
+  <thead><tr><th>序</th><th>瓦片</th><th>版次</th><th>行列</th><th>可用</th><th>实存副本</th><th>缺件原因</th></tr></thead>
+  <tbody>
+  {% for t in tiles %}
+    <tr>
+      <td>{{ t.seq }}</td>
+      <td class="mono">{{ t.tile_code }}</td>
+      <td class="mono">{{ t.edition }}</td>
+      <td class="small muted">{% if t.grid_row is not none %}{{ t.grid_row }}, {{ t.grid_col }}{% else %}—{% endif %}</td>
+      <td>{% if t.available %}<span class="badge ready">有</span>{% else %}<span class="badge missing">缺</span>{% endif %}</td>
+      <td class="small">
+        {% if t.enabled_libraries and t.enabled_libraries != '[]' %}
+          {% for src in t.enabled_libraries|fromjson %}
+            <div><span class="mono">{{ src.library }}/{{ src['copy'] }}</span> <span class="muted">{{ src.path }}</span></div>
+          {% endfor %}
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      <td class="small">
+        {% if t.reason %}
+          <span class="badge {{ 'warn' if t.reason == 'library_disabled' else 'missing' }}">{{ '仅存于停用库' if t.reason == 'library_disabled' else '无实存副本' }}</span>
+          <div class="muted">{{ t.detail }}</div>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

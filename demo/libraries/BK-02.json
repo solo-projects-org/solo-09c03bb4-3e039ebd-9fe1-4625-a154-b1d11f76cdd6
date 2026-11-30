@@ -1,0 +1,31 @@
+{
+  "library": {
+    "code": "BK-02",
+    "name": "二号备份库（离线待恢复）",
+    "location": "/srv/backup/bk02",
+    "status": "disabled"
+  },
+  "copies": [
+    {
+      "copy": "BK02-C01",
+      "path": "/srv/backup/bk02/H48/2022A/C01.tar",
+      "medium": "LTO-5",
+      "checksum": "sha256:0c9a…d11",
+      "tiles": [
+        {"code": "H48-1-001", "edition": "1"},
+        {"code": "H48-1-002", "edition": "1"},
+        {"code": "H48-1-003", "edition": "1"},
+        {"code": "H48-1-004", "edition": "1"}
+      ]
+    },
+    {
+      "copy": "BK02-C02",
+      "path": "/srv/backup/bk02/H48/2024A/C02.tar",
+      "medium": "LTO-5",
+      "checksum": "sha256:7fe2…b84",
+      "tiles": [
+        {"code": "H48-2-002", "edition": "1"}
+      ]
+    }
+  ]
+}

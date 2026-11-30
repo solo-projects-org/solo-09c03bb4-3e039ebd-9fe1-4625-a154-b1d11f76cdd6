@@ -1,0 +1,39 @@
+{
+  "library": {
+    "code": "BK-01",
+    "name": "一号备份库（在线）",
+    "location": "/srv/backup/bk01",
+    "status": "enabled"
+  },
+  "copies": [
+    {
+      "copy": "BK01-C01",
+      "path": "/srv/backup/bk01/H48/2024A/C01.tar",
+      "medium": "LTO-6",
+      "checksum": "sha256:8f1c…a02",
+      "tiles": [
+        {"code": "H48-1-001", "edition": "2"},
+        {"code": "H48-1-002", "edition": "2"}
+      ]
+    },
+    {
+      "copy": "BK01-C02",
+      "path": "/srv/backup/bk01/H48/2024A/C02.tar",
+      "medium": "HDD",
+      "checksum": "sha256:1b7e…c19",
+      "tiles": [
+        {"code": "H48-1-003", "edition": "2"},
+        {"code": "H48-1-004", "edition": "2"}
+      ]
+    },
+    {
+      "copy": "BK01-C03",
+      "path": "/srv/backup/bk01/H48/2024A/C03.tar",
+      "medium": "HDD",
+      "checksum": "sha256:44d0…f73",
+      "tiles": [
+        {"code": "H48-2-001", "edition": "1"}
+      ]
+    }
+  ]
+}

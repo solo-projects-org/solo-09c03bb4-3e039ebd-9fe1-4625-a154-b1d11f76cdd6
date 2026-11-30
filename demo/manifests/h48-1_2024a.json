@@ -1,0 +1,12 @@
+{
+  "sheet": {"code": "H-48-1", "name": "东部测区 1 号图幅", "scale": "1:50000"},
+  "version": "2024A",
+  "title": "2024 年度重测成果",
+  "activate": true,
+  "tiles": [
+    {"code": "H48-1-001", "edition": "2", "row": 1, "col": 1, "description": "西北角"},
+    {"code": "H48-1-002", "edition": "2", "row": 1, "col": 2, "description": "东北角"},
+    {"code": "H48-1-003", "edition": "2", "row": 2, "col": 1, "description": "西南角"},
+    {"code": "H48-1-004", "edition": "2", "row": 2, "col": 2, "description": "东南角"}
+  ]
+}

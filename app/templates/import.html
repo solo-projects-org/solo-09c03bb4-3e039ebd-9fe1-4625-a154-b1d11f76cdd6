@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}导入 · 测深图档案补齐{% endblock %}
+{% block content %}
+<h1>导入清单</h1>
+<p class="lede">图幅清单与备份库实存副本清单都以 JSON 导入。每次导入在一个事务内完成：清单变更与复核结果一起提交，失败则整体回滚、沿用原结果。</p>
+
+<div class="cards">
+  <div class="panel" style="margin:0">
+    <h3 style="margin-top:0">导入图幅瓦片清单</h3>
+    <form method="post" action="{{ url_for('import_manifest_upload') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".json,application/json" required>
+      <div class="actions" style="margin-top:10px"><button type="submit">导入并复核</button></div>
+    </form>
+    <p class="small muted" style="margin-bottom:0">示例：<code>demo/manifests/h48-1_2024a.json</code></p>
+  </div>
+  <div class="panel" style="margin:0">
+    <h3 style="margin-top:0">导入备份库实存副本</h3>
+    <form method="post" action="{{ url_for('import_library_upload') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".json,application/json" required>
+      <div class="actions" style="margin-top:10px"><button type="submit">导入并复核</button></div>
+    </form>
+    <p class="small muted" style="margin-bottom:0">示例：<code>demo/libraries/BK-01.json</code>。瓦片须先由图幅清单登记。</p>
+  </div>
+</div>
+
+<h2>最近复核记录</h2>
+<div class="panel">
+<table>
+  <thead><tr><th>rev</th><th>触发</th><th>范围</th><th>瓦片</th><th>图幅版本</th><th>结果</th><th>时间</th></tr></thead>
+  <tbody>
+  {% for r in recent %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td class="mono small">{{ r.trigger }}</td>
+      <td>{{ r.scope }}</td>
+      <td>{{ r.tile_count }}</td>
+      <td>{{ r.manifest_count }}</td>
+      <td>{% if r.ok %}<span class="badge ready">成功</span>{% else %}<span class="badge missing">失败·未生效</span>{% endif %}</td>
+      <td class="small muted">{{ r.finished_at or r.started_at }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">暂无记录。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

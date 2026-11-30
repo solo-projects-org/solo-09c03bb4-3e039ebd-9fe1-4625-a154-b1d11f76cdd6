@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}备份库 · 测深图档案补齐{% endblock %}
+{% block content %}
+<h1>备份库与实存副本</h1>
+<p class="lede">停用 / 恢复只复核该库可能供片的瓦片，以及引用这些瓦片的图幅版本；其余结果保持不变。</p>
+
+<div class="panel">
+<table>
+  <thead><tr><th>代码</th><th>名称</th><th>状态</th><th>副本</th><th>覆盖瓦片</th><th>位置</th><th>清单更新</th><th>状态变更</th><th>操作</th></tr></thead>
+  <tbody>
+  {% for l in libraries %}
+    <tr>
+      <td class="mono">{{ l.code }}</td>
+      <td>{{ l.name }}</td>
+      <td><span class="badge {{ l.status }}">{{ '可用' if l.status == 'enabled' else '停用' }}</span></td>
+      <td>{{ l.copies }}</td>
+      <td>{{ l.tiles }}</td>
+      <td class="small muted">{{ l.location or '—' }}</td>
+      <td class="small muted">{{ l.inventory_updated_at or '—' }}</td>
+      <td class="small muted">{{ l.status_changed_at or '—' }}</td>
+      <td>
+        {% if l.status == 'enabled' %}
+        <form class="inline" method="post" action="{{ url_for('library_status', library_id=l.id) }}">
+          <input type="hidden" name="status" value="disabled">
+          <button class="danger" type="submit">停用并复核</button>
+        </form>
+        {% else %}
+        <form class="inline" method="post" action="{{ url_for('library_status', library_id=l.id) }}">
+          <input type="hidden" name="status" value="enabled">
+          <button type="submit">恢复并复核</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="empty">尚无备份库。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

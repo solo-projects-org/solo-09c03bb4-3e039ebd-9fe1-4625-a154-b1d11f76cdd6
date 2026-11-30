@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}拆拼步骤 · {{ plan.sheet }} {{ plan.version }}{% endblock %}
+{% block content %}
+<p class="small muted"><a href="{{ url_for('sheet_detail', manifest_id=plan.manifest_id) }}">← {{ plan.sheet }} 版本 {{ plan.version }}</a></p>
+<h1>拆拼步骤</h1>
+<p class="lede">{{ plan.sheet }} · {{ plan.sheet_name }} · 版本 <span class="mono">{{ plan.version }}</span>
+  {% if plan.title %} · {{ plan.title }}{% endif %}</p>
+
+{% if plan.feasible %}
+<p>
+  <span class="badge ready">可拼回</span>
+  <span class="small muted">共 {{ plan.total_tiles }} 片，需打开 {{ plan.copy_opens }} 个实存副本；
+  每片均取清单指定版次。</span>
+</p>
+
+<ol class="steps">
+  {% for step in plan.steps %}
+    {% if step.type == 'extract' %}
+    <li>
+      <div class="kicker">取件 · 打开副本</div>
+      <div><b>{{ step.library }}</b> {{ step.library_name }} · 副本 <span class="mono">{{ step['copy'] }}</span>
+        {% if step.medium %}<span class="tag">{{ step.medium }}</span>{% endif %}</div>
+      <div class="small muted mono">{{ step.path }}</div>
+      <div class="small" style="margin-top:6px">从该副本取出以下瓦片：</div>
+      <ul class="tilelist small">
+        {% for t in step.tiles %}
+        <li><span class="mono">{{ t.tile_code }}</span> · 版次 <span class="mono">{{ t.edition }}</span>
+          <span class="muted">（清单序 {{ t.seq }}）</span></li>
+        {% endfor %}
+      </ul>
+    </li>
+    {% else %}
+    <li>
+      <div class="kicker">拼回 · 组装图幅</div>
+      <div>将已取出的 {{ step.tiles|length }} 片按下列顺序拼回 <b>{{ step.sheet }}</b> 版本 <span class="mono">{{ step.version }}</span>。</div>
+      <table style="margin-top:8px">
+        <thead><tr><th>序</th><th>瓦片</th><th>版次</th><th>行列</th><th>取自</th></tr></thead>
+        <tbody>
+        {% for t in step.tiles %}
+          <tr>
+            <td>{{ t.seq }}</td>
+            <td class="mono">{{ t.tile_code }}</td>
+            <td class="mono">{{ t.edition }}</td>
+            <td class="small muted">{{ t.row if t.row is not none else '—' }}, {{ t.col if t.col is not none else '—' }}</td>
+            <td class="mono small">{{ t.source_copy }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="small muted">{{ step.note }}</p>
+    </li>
+    {% endif %}
+  {% endfor %}
+</ol>
+{% else %}
+<div class="blocked">
+  <b>当前无法拼回。</b>以下瓦片缺件，需先补齐：
+  <ul>
+    {% for b in plan.blocked %}
+      <li><span class="mono">{{ b.tile_code }}</span> · 版次 <span class="mono">{{ b.edition }}</span>
+        — {{ '仅存于停用库' if b.reason == 'library_disabled' else '无实存副本' }}
+        {% if b.disabled_sources %}<span class="muted">（{{ b.disabled_sources | map(attribute='library') | join('、') }}）</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}
